@@ -18,7 +18,7 @@ public class Note {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "title debe ser requerido")
+    @NotBlank(message = "title debe ser requeridos")
     @Size(min = 1, max = 255)
     @Column(nullable = false, length = 255)
     @Pattern(regexp = "^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$",
