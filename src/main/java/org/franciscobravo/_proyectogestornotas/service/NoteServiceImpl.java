@@ -38,7 +38,8 @@ public class NoteServiceImpl implements  NoteService {
         if (note == null) {
             throw new IllegalArgumentException("la nota no puede ser null");
         }
-        log.info("creando una nueva nota con titulo", note.getTitle(), note.getContent());
+        log.info("Creando una nueva nota con título: {} y contenido: {}", note.getTitle(), note.getContent());
+
         return noteRepository.save(note);
     }
 

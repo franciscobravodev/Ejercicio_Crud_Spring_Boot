@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -20,11 +21,15 @@ public class Note {
     @NotBlank(message = "title debe ser requerido")
     @Size(min = 1, max = 255)
     @Column(nullable = false, length = 255)
+    @Pattern(regexp = "^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$",
+            message = "El título solo debe contener letras")
     private String title;
 
     @NotBlank(message = "content debe ser requerido")
     @Size(min = 1, max = 1000)
     @Column(nullable = false, length = 1000)
+    @Pattern(regexp = "^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$",
+            message = "El content solo debe contener letras")
     private String content;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
@@ -36,8 +41,30 @@ public class Note {
     private Long version;
 
     @UpdateTimestamp//se actualiza automaticamente en cada put
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", insertable = false)
+    @JsonProperty
     private LocalDateTime updatedAt;
+
+    // --- Normalización automática ---
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
+        normalizeFields();
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        normalizeFields();
+    }
+
+    private void normalizeFields() {
+        if (title != null) {
+            title = title.trim().toLowerCase();
+        }
+        if (content != null) {
+            content = content.trim().toLowerCase();
+        }
+    }
 
     protected Note() {
     }
@@ -85,10 +112,13 @@ public class Note {
         this.updatedAt = updatedAt;
     }
 
-    @PrePersist
-    public void prePersist(){
-        this.createdAt = LocalDateTime.now();
-   }
+    public Long getVersion() {
+        return version;
+    }
+
+    protected void setVersion(Long version) {
+        this.version = version;
+    }
 
     @Override
     public String toString() {
